@@ -1,22 +1,13 @@
 export async function getEvents(city) { // other files can use, async just means it an wait for things
-  const key = import.meta.env.VITE_TM_KEY; // grabs the tm api key
-  const url = `https://app.ticketmaster.com/discovery/v2/events.json?city=${encodeURIComponent(
-    city
-  )}&size=3&apikey=${key}`; /* web address that asks tm for events. encode makes city name safe 4 urls 
-   size = 3 limits it to 3 events */
+  // asks our own server function (netlify/functions/events.mjs), which holds the ticketmaster key and does the real request
+  const res = await fetch(`/api/events?city=${encodeURIComponent(city)}`); // encode makes city name safe 4 urls
 
-  const res = await fetch(url); // asks or 'fetches' that web address data and awaits(waits) for an answer before continuing
-  // a bad status is a real failure (bad key, rate limit, server down). throwing lets the ui show a retry button
+  // a bad status is a real failure (rate limit, server down). throwing lets the ui show a retry button
   // instead of saying "no events found" which would be a lie
   if (!res.ok) throw new Error(`Events request failed (${res.status})`);
 
-  const data = await res.json(); // turns json into javascript data/object we can use
-  const events = data?._embedded?.events ?? []; /* ?. = if this part doesnt exist, don't crash, 
-  ?? [] if nothing is found just use an empty list  */
+  const data = await res.json(); // a list of { name, date, url }, already cleaned up by the server function. empty list = no events
+  if (!Array.isArray(data)) throw new Error("Events answer had an unexpected shape"); // anything that isn't a list counts as a failure
 
-  return events.map((ev) => ({ // takes each event and pulls the data we want: name, date, and link with safeguards if data is missing
-    name: ev?.name ?? "Untitled Event",
-    date: ev?.dates?.start?.localDate ?? "TBD",
-    url: ev?.url ?? "#",
-  }));
+  return data;
 }

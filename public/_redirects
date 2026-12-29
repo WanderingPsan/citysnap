@@ -1,1 +1,5 @@
-/*    /index.html   200
+# order matters, netlify uses the first rule that matches
+# 1) /api/weather, /api/photos, /api/events run the server functions in netlify/functions (where the api keys live)
+/api/*    /.netlify/functions/:splat    200
+# 2) every other address loads the app, so refreshing or sharing /city/Tokyo works
+/*        /index.html                   200

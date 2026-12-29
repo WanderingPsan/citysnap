@@ -20,8 +20,8 @@ export default function WeatherCard({ city }) {
   return ( // anyways if we have data: 
     <section className="p-6 rounded-xl text-center bg-card"> {/* using those tokens from before that were defined earlier */}
       <h2 className="text-xl font-semibold mb-1">{data.name}</h2> {/* shows city name from api response */}
-      <p  className="text-5xl">{Math.round(data.main.temp)}°F</p> {/* just rounding the temp to whole # */}
-      <p  className="capitalize">{data.weather?.[0]?.description}</p> {/* capitalize is just aesthetic tbh */}
+      <p  className="text-5xl">{Math.round(data.temp)}°F</p> {/* just rounding the temp to whole # */}
+      <p  className="capitalize">{data.description}</p> {/* capitalize is just aesthetic tbh */}
     </section>
   );
 }
