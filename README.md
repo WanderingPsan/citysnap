@@ -20,7 +20,7 @@ so that section now shows a short Wikipedia summary of the city instead.
 React - Vite - Tailwind CSS - React Router - Fetch API - Netlify Functions
 
 ## Demo
-![image](https://files.catbox.moe/j0mhfo.gif)
+![CitySnap demo: search a city, see its weather, photos, Wikipedia summary and events, then switch to dark mode](docs/demo.gif)
 
 ## How the API keys stay private
 The browser never talks to OpenWeather, Unsplash or Ticketmaster directly. It asks small server
