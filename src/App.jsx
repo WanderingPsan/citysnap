@@ -6,12 +6,19 @@ import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
 import Home from "./pages/Home";
 import City from "./pages/City";
 import About from "./pages/About";
+import NotFound from "./pages/NotFound";
 
 export default function App() {
   // `theme` is light or dark
   const [theme, setTheme] = useState( 
     // theme remembers if light or dark, app checks browser storage but defaults to light otherwise
-    () => localStorage.getItem("theme") || "light"
+    () => {
+      try {
+        return localStorage.getItem("theme") === "dark" ? "dark" : "light";
+      } catch {
+        return "light"; // storage can be blocked (private mode), the app still works without it
+      }
+    }
   );
 
   // Whenever theme changes, update <html> class and persist to storage
@@ -19,7 +26,11 @@ export default function App() {
     const root = document.documentElement; // gets the main html element of the page
     if (theme === "dark") root.classList.add("dark"); // if dark mode, adds dark class to html via tailwind
     else root.classList.remove("dark"); // otherwise remove dark/ go into light mode
-    localStorage.setItem("theme", theme); // saves it to the browser storage
+    try {
+      localStorage.setItem("theme", theme); // saves it to the browser storage
+    } catch {
+      // storage is blocked, the toggle still works for this visit
+    }
   }, [theme]);
 
   // function to swap between light and dark
@@ -45,6 +56,7 @@ export default function App() {
             onClick={toggleTheme}
             className="px-3 py-1 rounded-md border border-slate-300/40 hover:bg-slate-200/40 dark:hover:bg-slate-800/50"
             aria-label="Toggle dark mode"
+            aria-pressed={theme === "dark"}
             title="Toggle dark mode"
           >
             {theme === "dark" ? "🌙 Dark" : "☀️ Light"}
@@ -56,6 +68,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/city/:name" element={<City />} />
         <Route path="/about" element={<About />} />
+        <Route path="*" element={<NotFound />} /> {/* any other address gets a real "not found" page instead of a blank one */}
       </Routes>
     </BrowserRouter>
   );

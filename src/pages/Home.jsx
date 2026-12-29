@@ -1,33 +1,52 @@
 import { useState } from "react"; // memory tool
 import { useNavigate } from "react-router-dom"; // enables the ability to programmatically change pages
 
+// looks in browser storage for old searches and converts the saved text to a usable list.
+// gives back an empty list if nothing was saved, storage is blocked, or what's saved isn't a list
+// (before, broken saved data would crash the whole home page)
+function loadHistory() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem("history") || "[]");
+    return Array.isArray(parsed) ? parsed.filter((c) => typeof c === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
 export default function Home() { // home page component
   const [city, setCity] = useState(""); // remembers what the users types and starts empty
   const navigate = useNavigate(); // function to go to different pages
 
+  const saved = loadHistory(); // list of recent searches
 
-  // looks  in browser storage for old searches, converts saved text to a usable list 
-  // or empty list if nothing was saved
-  const saved = JSON.parse(localStorage.getItem("history") || "[]"); // looks  in browser storage
+  // takes the user to the page for the city
+  // encodeURIComponent keeps names with spaces, slashes or accents from breaking the url
+  function goToCity(name) {
+    navigate(`/city/${encodeURIComponent(name)}`);
+  }
 
   function handleSubmit(e) { // function that runs when somenoe clicks go or enter
     e.preventDefault(); // stops form from reloading the page
 
-    const cityClean = city.trim(); // removes excess spaces
+    const cityClean = city.trim().replace(/\s+/g, " "); // removes excess spaces (ends + doubles in the middle)
     if (!cityClean) return; // if nothing was typed, do nothing
 
     // puts new city in front of the list
     // removes city if it was on the list to prevent duplicates and only keeps first 5 cities
-    const updated = [cityClean, ...saved.filter((c) => c !== cityClean)].slice(
-      0,
-      5
-    );
+    // comparing in lowercase so "tokyo" and "Tokyo" don't both get saved
+    const updated = [
+      cityClean,
+      ...saved.filter((c) => c.toLowerCase() !== cityClean.toLowerCase()),
+    ].slice(0, 5);
 
     // saves the updated history list to bbrowser so it can stick between different visits
-    localStorage.setItem("history", JSON.stringify(updated));
+    try {
+      localStorage.setItem("history", JSON.stringify(updated));
+    } catch {
+      // storage is full or blocked, the search itself still works so just keep going
+    }
 
-    // takes the user to the page for the city
-    navigate(`/city/${cityClean}`);
+    goToCity(cityClean);
   }
 
   // only shows if there is saved searches, creates clickable button for each saved city
@@ -41,7 +60,8 @@ export default function Home() { // home page component
           {saved.map((h) => (
             <button
               key={h}
-              onClick={() => navigate(`/city/${h}`)}
+              type="button"
+              onClick={() => goToCity(h)}
               className="underline mr-2"
             >
               {h}
@@ -52,11 +72,13 @@ export default function Home() { // home page component
 
       {/* search form: creates form handleSubmit */}
       <form onSubmit={handleSubmit} className="flex gap-2 justify-center">
+        {/* the input now has its own border, background and text color for each theme.
+            before, it had no box you could see and black text, so in dark mode you couldn't read what you typed */}
         <input
           value={city}
           onChange={(e) => setCity(e.target.value)}
           placeholder="Enter city (e.g., Tokyo)"
-          className="p-2 rounded-md text-black w-64"
+          className="p-2 rounded-md w-64 border border-token bg-white text-slate-900 placeholder:text-slate-500 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
           aria-label="City name"
         />
         <button
@@ -69,4 +91,3 @@ export default function Home() { // home page component
     </main>
   );
 }
-

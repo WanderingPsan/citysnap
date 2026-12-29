@@ -6,7 +6,9 @@ export async function getEvents(city) { // other files can use, async just means
    size = 3 limits it to 3 events */
 
   const res = await fetch(url); // asks or 'fetches' that web address data and awaits(waits) for an answer before continuing
-  if (!res.ok) return []; // returns an empty list if something went wrong vs. just crashing
+  // a bad status is a real failure (bad key, rate limit, server down). throwing lets the ui show a retry button
+  // instead of saying "no events found" which would be a lie
+  if (!res.ok) throw new Error(`Events request failed (${res.status})`);
 
   const data = await res.json(); // turns json into javascript data/object we can use
   const events = data?._embedded?.events ?? []; /* ?. = if this part doesnt exist, don't crash, 

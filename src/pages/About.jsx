@@ -3,8 +3,8 @@ export default function About() { // defines about page component
     <main className="max-w-xl mx-auto mt-10 p-4">
       <h1 className="text-2xl font-bold mb-2">About CitySnap</h1>
       <p>
-        CitySnap is a learning project that I made that aggregates weather, images, Reddit
-        headlines, and event listings for any city you search, but also as apart of a portfolio showcase.
+        CitySnap is a learning project that I made that aggregates weather, images, a Wikipedia
+        summary, and event listings for any city you search, but also as apart of a portfolio showcase.
       </p>
     </main>
   );
