@@ -7,8 +7,9 @@ export async function getPhotos(city) {
 orientation set to landscape and limiting results to 6 at most*/
   const res = await fetch(url); // http request
   if (!res.ok) {
-    // empty array is returned in case of failure (bad query/rate limitation etc)
-    return [];
+    // a bad status is a real failure (bad key/rate limitation etc). throwing lets the ui show a retry button
+    // instead of saying "no photos found" which would be a lie
+    throw new Error(`Photos request failed (${res.status})`);
   }
 
   const data = await res.json(); // response comes in as json string which this parses into normal js object readable

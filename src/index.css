@@ -1,4 +1,7 @@
 @import "tailwindcss"; /* imports the actual tailwind */
+/* this is now the ONLY place tailwind gets imported. there used to be a second import in style.css,
+   which built every utility twice. the second copy didn't know about the dark variant below, so it
+   followed the computer's dark mode setting instead of the toggle and overrode some dark: styles */
 
 /* tells Tailwind that dark mode means any element that has dark class or within an element inside a dark class 
 was import in actually getting this toggle to work in v4 as opposed to v3.*/
@@ -32,7 +35,8 @@ was import in actually getting this toggle to work in v4 as opposed to v3.*/
 }
 
 /* utilizing tokens */
-:root { color-scheme: light dark; }
+:root { color-scheme: light; } /* built in controls (inputs, scrollbars) follow the toggle, not the computer's setting */
+.dark { color-scheme: dark; }
 html, body, #root {  /* makes sure the app takes up the full browser window height */
   height: 100%;
 }

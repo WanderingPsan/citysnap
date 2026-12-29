@@ -1,28 +1,20 @@
-import { useEffect, useState } from "react"; // memory + side effects 
 import { getEvents } from "../api/events"; // grabs function from other file
+import { useAsyncData } from "../hooks/useAsyncData"; // shared hook that does the fetching and tracks loading / success / error
+import { LoadingMessage, EmptyMessage, ErrorMessage } from "./SectionState"; // shared loading / empty / error messages
 
 export default function EventList({ city }) { // component that expects city 
-  const [evs, setEvs] = useState([]);  // remembers list of events, starts empty
-  const [loading, setLoading] = useState(false); // remebers if we're getting data, starts false
+  // data is the list of events on success. retry runs the request again
+  const { status, data, retry } = useAsyncData(getEvents, city);
 
-  useEffect(() => { // runs whenever city changes, 
-    if (!city) return; // if no city, nothing is done
-    setLoading(true); // shows loading
-    setEvs([]); // clears out events
-
-    getEvents(city) 
-      .then((list) => setEvs(list)) // saves events when gotten
-      .finally(() => setLoading(false)); // when done (regardless of success or failure), stops showing loading
-  }, [city]);
-
-  if (loading) return <p>Loading events…</p>; // if data is still being obtained show this
-  if (!evs.length) return <p>No events found.</p>; // if no events, show this
+  if (status === "loading") return <LoadingMessage>Loading events…</LoadingMessage>; // if data is still being obtained show this
+  if (status === "error") return <ErrorMessage onRetry={retry}>Couldn't load events.</ErrorMessage>; // request failed
+  if (!data.length) return <EmptyMessage>No events found.</EmptyMessage>; // if no events, show this
 
   return ( /* shows the events, creates a bulleted list
      with event name bolded, date, and ticket link that opens in a new tab w/ some styling*/
     <ul className="space-y-2">
-      {evs.map((ev) => (
-        <li key={ev.url} className="border rounded-md p-3"> {/* helps react keep track of each item */}
+      {data.map((ev, i) => (
+        <li key={`${ev.url}-${i}`} className="border border-token rounded-md p-3"> {/* helps react keep track of each item (index added because two events can share a link) */}
           <div className="font-semibold">{ev.name}</div>
           <div className="text-sm opacity-70">{ev.date}</div>
           <a

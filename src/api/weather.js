@@ -13,8 +13,11 @@ export async function getWeather(city) {
   // http request
   const res = await fetch(url);
 
-  //  checking response successfulness and throwing an error if not
-  if (!res.ok) throw new Error('City not found');
+  // 404 = the api answered but doesn't know this city. that's "nothing found", not a failure, so hand back null
+  if (res.status === 404) return null;
+
+  // any other bad status (bad key, rate limit, server down) is a real failure, throwing lets the ui show a retry button
+  if (!res.ok) throw new Error(`Weather request failed (${res.status})`);
 
   // parsing raw data (json) and returning it as a useable js object if all good above
   return res.json();
